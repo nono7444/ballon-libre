@@ -1,0 +1,14 @@
+{
+  "name": "ballon-libre",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": { "build": "node scripts/build.mjs" },
+  "dependencies": {
+    "@capacitor/core": "^8.6.2",
+    "@capacitor/ios": "^8.6.2",
+    "@fontsource-variable/archivo": "^5.3.1",
+    "three": "0.185.0"
+  },
+  "devDependencies": { "@capacitor/assets": "^4.0.0", "@capacitor/cli": "^8.6.2", "esbuild": "^0.25.0" }
+}

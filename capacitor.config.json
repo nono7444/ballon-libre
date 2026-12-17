@@ -1,0 +1,6 @@
+{
+  "appId": "lol.wawanono.ballonlibre",
+  "appName": "Ballon Libre",
+  "webDir": "dist",
+  "ios": { "contentInset": "never", "backgroundColor": "#13235b", "scrollEnabled": false }
+}
