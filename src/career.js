@@ -2,6 +2,7 @@
 import { CUTS, HAIRS, SKINS, ACCS, FREE, ANIMALS, PATS } from './body.js';
 export const FS = [['vit', 'Vitesse'], ['tir', 'Tir'], ['pas', 'Passe'], ['dri', 'Dribble'], ['tac', 'Tacle'], ['phy', 'Solidité']], KS = [['ref', 'Réflexes'], ['plo', 'Plongeon'], ['pas', 'Relance'], ['vit', 'Vitesse'], ['phy', 'Solidité']];
 export const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+export const NB = 5, MAXI = 14; // joueurs de champ sur le terrain, effectif maximum
 const cl = (v, a, b) => v < a ? a : v > b ? b : v, pick = (r, a) => a[r() * a.length | 0];
 const FIRST = ['Roger', 'Gérard', 'Kévin', 'Momo', 'Ginette', 'Titouan', 'Marcel', 'Fatou', 'Lulu', 'Didier', 'Bébert', 'Yvonne', 'Zizou', 'Paulo', 'Nanard', 'Samia', 'Igor', 'Colette', 'Riton', 'Dédé', 'Moussa', 'Jojo', 'Josiane', 'Raoul', 'Enzo', 'Pépé', 'Mamie', 'Sacha', 'Lino', 'Brenda', 'Maurice', 'Nadia', 'Tonio', 'Wendy', 'Firmin', 'Olga'];
 const LAST = ['Patate', 'Boulette', 'Fromage', 'Savate', 'Gadin', 'Bidon', 'Chaussette', 'Tartine', 'Mollet', 'Lacets', 'Cornichon', 'Pantoufle', 'Biscotte', 'Ronflette', 'Zigzag', 'Merguez', 'Crampon', 'Pouletto', 'Grosorteil', 'Brouette', 'Saucisson', 'Trottinette', 'Pastille', 'Cacahuète', 'Bricole', 'Claquette', 'Moustache', 'Camembert', 'Galipette', 'Marmite'];
@@ -19,7 +20,7 @@ export function makePlayer(r, ov, gk, animal = 0) {
   const a = pick(r, FIRST), b = pick(r, LAST); return { id: (r() * 1e9 | 0).toString(36) + (r() * 1e9 | 0).toString(36), first: a, name: b, nick, txt, gk: !!gk, num: gk ? 1 : 2 + (r() * 97 | 0), stats: st, look: randomLook(r, animal) };
 }
 const RANGE = [0, [75, 93], [65, 82], [56, 73], [47, 63], [38, 54]];
-export const squadOf = t => { const r = rng(t.seed), o = {}; o.players = [0, 1, 2].map(i => makePlayer(r, t.r + (i - 1) * 4 + (r() - .5) * 6, false, .1)); o.gk = makePlayer(r, t.r + (r() - .5) * 8, true, .1); return o; };
+export const squadOf = t => { const r = rng(t.seed), o = {}; o.players = [0, 1, 2, 3, 4].map(i => makePlayer(r, t.r + (i % 3 - 1) * 4 + (r() - .5) * 6, false, .1)); o.gk = makePlayer(r, t.r + (r() - .5) * 8, true, .1); return o; };
 export const clash = (k, o) => { const v = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), a = v(k.shirt), b = v(o.shirt); if (Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) > 110) return o; const l = a[0] * .3 + a[1] * .6 + a[2] * .1; return l > 130 ? { ...o, shirt: '#1b1b24', shirt2: '#3a3f52', pat: 0, trim: '#ffffff', num: '#ffffff', shorts: '#1b1b24', sock: '#1b1b24' } : { ...o, shirt: '#ffffff', shirt2: '#dfe4ee', pat: 0, trim: '#1b1b24', num: '#1b1b24', shorts: '#ffffff', sock: '#ffffff' }; };
 export const gkKit = k => { const g = ['#ffd23f', '#19c39c', '#ff7a1c', '#8a4be0'].find(c => c !== k.shirt && c !== k.shirt2); return { shirt: g, trim: '#1b1b24', num: '#1b1b24', shorts: '#1b1b24', sock: g }; };
 const myStats = { vit: 50, tir: 50, pas: 48, dri: 50, tac: 46, phy: 48 };
@@ -27,7 +28,7 @@ export function newCareer({ club, kit, me, me2, seed = Date.now() }) {
   const r = rng(seed), names = new Set(), divs = []; for (let d = 1; d <= 5; d++) { const [a, b] = RANGE[d], t = []; for (let i = 0; i < 10; i++) { let n; do n = pick(r, T1) + ' ' + pick(r, T2); while (names.has(n)); names.add(n); t.push({ n, k: randomKit(r), r: Math.round(a + (b - a) * (i + r() * .6) / 9.6), seed: r() * 1e9 | 0 }); } divs[d] = t; }
   const C = { v: 1, seed, club, kit, season: 1, div: 5, day: 0, money: 350, divs, heads: [], titles: [], me: { id: 'me', first: '', name: me.name, num: me.num, nick: '', txt: 'C\'est toi.', stats: { ...myStats }, look: me.look, star: 1 }, pts: 0, stats: { w: 0, d: 0, l: 0, gf: 0, ga: 0 }, log: [] };
   if (me2) C.me2 = { id: 'me2', first: '', name: me2.name, num: me2.num, nick: '', txt: 'Le deuxième joueur.', stats: { ...myStats }, look: me2.look, star: 1 };
-  C.squad = [C.me, ...(C.me2 ? [C.me2] : []), makePlayer(r, 46), makePlayer(r, 42), makePlayer(r, 45, true)]; C.line = C.squad.filter(p => !p.gk).slice(0, 3).map(p => p.id); C.gk = C.squad.find(p => p.gk).id; divs[5][4] = { me: 1, n: club }; season(C); return C;
+  C.squad = [C.me, ...(C.me2 ? [C.me2] : []), makePlayer(r, 46), makePlayer(r, 42), makePlayer(r, 44), makePlayer(r, 43), makePlayer(r, 45, true)]; C.line = C.squad.filter(p => !p.gk).slice(0, NB).map(p => p.id); C.gk = C.squad.find(p => p.gk).id; divs[5][4] = { me: 1, n: club }; season(C); return C;
 }
 export function season(C) { // calendrier aller simple
   const r = rng(C.seed + C.season * 977), n = 10, o = [...Array(n).keys()].sort(() => r() - .5); C.cal = []; for (let d = 0; d < n - 1; d++) { const m = []; for (let i = 0; i < n / 2; i++) m.push([o[i], o[n - 1 - i]]); C.cal.push(m); o.splice(1, 0, o.pop()); }
@@ -35,14 +36,14 @@ export function season(C) { // calendrier aller simple
 }
 export const byId = (C, id) => C.squad.find(p => p.id === id);
 export const lineup = C => ({ players: C.line.map(id => byId(C, id)).filter(Boolean), gk: byId(C, C.gk) });
-export const ready = C => { const l = lineup(C); return l.players.length === 3 && !!l.gk; };
+export const ready = C => { const l = lineup(C); return l.players.length === NB && !!l.gk; };
 export const myIdx = C => C.divs[C.div].findIndex(t => t.me);
 export const opponent = C => { const m = C.cal[C.day]?.find(x => x.includes(myIdx(C))); return m && C.divs[C.div][m[0] === myIdx(C) ? m[1] : m[0]]; };
-export const teamOv = s => Math.round((s.players.reduce((a, p) => a + overall(p), 0) + overall(s.gk)) / 4);
+export const teamOv = s => Math.round((s.players.reduce((a, p) => a + overall(p), 0) + overall(s.gk)) / (s.players.length + 1));
 export function market(C) { const r = rng(C.seed ^ (C.season * 7919 + C.day * 131 + 17)), [a, b] = RANGE[C.div]; C.mk = Array.from({ length: 8 }, (_, i) => makePlayer(r, a - 4 + r() * (b - a + 12), i > 5, .05)); }
-export function buy(C, id) { const p = C.mk.find(q => q.id === id), c = price(p); if (C.money < c || C.squad.length >= 10) return false; C.money -= c; C.mk = C.mk.filter(q => q !== p); C.squad.push(p); if (p.gk && !byId(C, C.gk)) C.gk = p.id; if (!p.gk && C.line.length < 3) C.line.push(p.id); return true; }
-export function sell(C, id) { const p = byId(C, id); if (!p || p.star) return false; const left = C.squad.filter(q => q !== p); if (left.filter(q => q.gk).length < 1 || left.filter(q => !q.gk).length < 3) return false; C.money += Math.round(price(p) * .6); C.squad = left; C.line = C.line.filter(i => i !== id); if (C.gk === id) C.gk = left.find(q => q.gk).id; for (const q of left) if (C.line.length < 3 && !q.gk && !C.line.includes(q.id)) C.line.push(q.id); return true; }
-export function toggle(C, id) { const p = byId(C, id); if (!p || p.star) return; if (p.gk) { C.gk = id; return; } const i = C.line.indexOf(id); if (i >= 0) return; const out = C.line.findLastIndex(x => !byId(C, x)?.star); if (C.line.length >= 3 && out >= 0) C.line.splice(out, 1); C.line.push(id); }
+export function buy(C, id) { const p = C.mk.find(q => q.id === id), c = price(p); if (C.money < c || C.squad.length >= MAXI) return false; C.money -= c; C.mk = C.mk.filter(q => q !== p); C.squad.push(p); if (p.gk && !byId(C, C.gk)) C.gk = p.id; if (!p.gk && C.line.length < NB) C.line.push(p.id); return true; }
+export function sell(C, id) { const p = byId(C, id); if (!p || p.star) return false; const left = C.squad.filter(q => q !== p); if (left.filter(q => q.gk).length < 1 || left.filter(q => !q.gk).length < NB) return false; C.money += Math.round(price(p) * .6); C.squad = left; C.line = C.line.filter(i => i !== id); if (C.gk === id) C.gk = left.find(q => q.gk).id; for (const q of left) if (C.line.length < NB && !q.gk && !C.line.includes(q.id)) C.line.push(q.id); return true; }
+export function toggle(C, id) { const p = byId(C, id); if (!p || p.star) return; if (p.gk) { C.gk = id; return; } const i = C.line.indexOf(id); if (i >= 0) return; const out = C.line.findLastIndex(x => !byId(C, x)?.star); if (C.line.length >= NB && out >= 0) C.line.splice(out, 1); C.line.push(id); }
 export const sorted = C => C.tab.map((t, i) => ({ ...t, i, team: C.divs[C.div][i] })).sort((a, b) => b.pts - a.pts || (b.f - b.a) - (a.f - a.a) || b.f - a.f || a.i - b.i);
 const poi = (r, l) => { let k = 0, p = Math.exp(-l), s = p, u = r(); while (u > s && k < 9) { k++; p *= l / k; s += p; } return k; };
 export function play(C, gf, ga, goalsMe = 0) { // resultat du joueur + autres matchs de la journee
@@ -60,6 +61,6 @@ export function nextSeason(C) {
   for (let d = 1; d < 5; d++) { const down = ord[d].splice(8, 2), up = ord[d + 1].splice(0, 2); ord[d].push(...up); ord[d + 1].unshift(...down); for (const t of up) if (!t.me) t.r = Math.round(Math.min(95, t.r + 4)); for (const t of down) if (!t.me) t.r = Math.round(t.r - 3); }
   C.divs = ord; C.div = ord.findIndex(t => t && t.some(x => x.me)); C.season++; season(C);
 }
-export const matchLevel = d => { const t = (5 - d) / 4, m = (a, b) => a + (b - a) * t; return { speed: m(.87, 1.01), react: m(.38, .2), dive: m(3.8, 5.7), err: m(1.35, .5), tackle: m(.38, .66), steal: m(.68, .3), think: m(.46, .2) }; };
+export const matchLevel = d => { const t = (5 - d) / 4, m = (a, b) => a + (b - a) * t; return { speed: m(.87, 1.01), react: m(.38, .2), dive: m(3.8, 5.7), err: m(1.35, .5), tackle: m(.2, .4), steal: m(1.1, .5), think: m(.46, .2) }; };
 export const pack = C => btoa(unescape(encodeURIComponent(JSON.stringify(C)))), unpack = s => { const C = JSON.parse(decodeURIComponent(escape(atob(s.trim())))); if (C.v !== 1 || !C.divs || !C.squad) throw 0; relink(C); return C; };
-export function relink(C) { C.me = C.squad.find(p => p.id === 'me'); C.me2 = C.squad.find(p => p.id === 'me2'); return C; }
+export function relink(C) { C.me = C.squad.find(p => p.id === 'me'); C.me2 = C.squad.find(p => p.id === 'me2'); const r = rng(C.seed + 4242), lv = Math.round(C.squad.filter(p => !p.gk && !p.star).reduce((a, p, i, l) => a + overall(p) / l.length, 0)) || 44; while (C.squad.filter(p => !p.gk).length < NB) C.squad.push(makePlayer(r, lv)); for (const q of C.squad) if (!q.gk && C.line.length < NB && !C.line.includes(q.id)) C.line.push(q.id); return C; }
