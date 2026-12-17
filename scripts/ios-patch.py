@@ -5,7 +5,6 @@ if 'import Capacitor' not in s: s = s.replace('import UIKit', 'import UIKit\nimp
 s += '''
 class JeuViewController: CAPBridgeViewController {
     override var prefersStatusBarHidden: Bool { return true }
-    override var prefersHomeIndicatorAutoHidden: Bool { return false }
     override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge { return .all }
     override func viewDidLoad() {
         super.viewDidLoad()
