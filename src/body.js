@@ -153,7 +153,7 @@ if(uD>.01&&vR.y<1.5){float n=n3(vR*11.)*.55+n3(vR*27.)*.3+n3(vR*61.)*.15;float l
 }
 export class Body {
   constructor(scene, p, kit, look, name, num) {
-    this.p = p; this.M = mats(); this.P = new Float64Array(N * 3); const S = []; this.look = look;
+    this.p = p; this.M = mats(); this.P = new Float64Array(N * 3); const S = []; this.look = look; this.shirt = kit.shirt;
     this.bones = this.M.map(m => { const b = new THREE.Bone(); b.matrixAutoUpdate = false; b.matrixWorldAutoUpdate = false; b.matrixWorld = m; return b; });
     const geo = bodyGeo(kit, look, p.keeper, p.ref, (num || 0) + (look.cut || 0), S), E = geo.userData.eye, mesh = this.mesh = new THREE.SkinnedMesh(geo, celSkin(kitMat(kit, geo.userData.skin)));
     mesh.bindMode = 'detached'; mesh.bind(new THREE.Skeleton(this.bones, INV.map(m => m.clone())), new THREE.Matrix4()); mesh.frustumCulled = false; mesh.castShadow = true; mesh.receiveShadow = !CEL.on; scene.add(mesh); if (CEL.on) { const k = this.ink = new THREE.SkinnedMesh(geo, ink(.0095)); k.bindMode = 'detached'; k.bind(mesh.skeleton, new THREE.Matrix4()); k.frustumCulled = false; scene.add(k); }
