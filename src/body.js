@@ -166,8 +166,8 @@ export class Body {
     this.call = new THREE.Sprite(new THREE.SpriteMaterial({ map: callTex(), depthTest: false, transparent: true, fog: false, toneMapped: false })); this.call.scale.set(1.25, .66, 1); this.call.visible = false; this.call.renderOrder = 5; scene.add(this.call);
   }
   update(a, A, B2, off, dt = .016, wx = 0, wz = 0) {
-    const { p, P } = this; if (A) for (let i = 0; i < N * 3; i++) P[i] = lerp(A[off + i], B2[off + i], a); else for (let i = 0; i < N * 3; i++) P[i] = lerp(p.px[i], p.x[i], a); bones(P, this.M, true); this.num.matrix.multiplyMatrices(this.M[B.che], this.loc); if (this.hair) this.hair.update(this.M, dt, wx, wz);
-    this.call.visible = !A && p.callT > 0; if (this.call.visible) this.call.position.set(P[0], P[1] + .85 + .04 * Math.sin(p.callT * 14), P[2]);
+    const { p, P } = this; if (A) for (let i = 0; i < N * 3; i++) P[i] = lerp(A[off + i], B2[off + i], a); else for (let i = 0; i < N * 3; i++) P[i] = lerp(p.px[i], p.x[i], a); if (this.dec && !A) for (let i = 0; i < N; i++) { P[i * 3] += this.dec.x; P[i * 3 + 2] += this.dec.z; } bones(P, this.M, true); this.num.matrix.multiplyMatrices(this.M[B.che], this.loc); if (this.hair) this.hair.update(this.M, dt, wx, wz);
+    this.call.visible = false; if (this.call.visible) this.call.position.set(P[0], P[1] + .85 + .04 * Math.sin(p.callT * 14), P[2]);
     if (this.card) { this.card.visible = !A && p.card > 0; if (this.card.visible) { this.card.material.color.set(['#ffd23f', '#ff3030', '#2fd06a', '#3fa0ff'][p.cc || 0]); this.card.matrix.multiplyMatrices(this.M[B.fR], this.cl); } }
     { const u = this.mesh.material.userData.u; u.uD.value += ((p.dirt || 0) - u.uD.value) * Math.min(1, dt * 3); u.uT.value = p.torn || 0; u.uF.value = p.shoe || 0; } const bk = p.burnt > 0; if (bk !== this.bk) { this.bk = bk; this.mesh.material.color.set(bk ? '#221d1b' : '#ffffff'); }
   }

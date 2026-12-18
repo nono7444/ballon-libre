@@ -71,6 +71,16 @@ const K = {
     [0, { p: [0, .7, 0], l: [0, .2], ka: [.2, -.1, .12, .1, -.1, .16], sa: [-.2, -.1, .12, -.1, -.1, .16], kf: [.3, .09, .1], sf: [-.3, .09, .1] }],
     [.3, { p: [0, .56, 0], l: [0, .02], hd: [0, .1], ka: [.25, -.06, .06, .22, -.1, .05], sa: [-.25, -.04, .06, -.22, .1, .05], kf: [.66, .12, .2], kk: [.3, 1, .4], sf: [-.36, .1, -.12], sk: [0, -.2, 1] }],
     [1, { p: [0, .44, 0], l: [0, .1], ka: [.24, -.1, .08, .2, -.12, .08], sa: [-.24, -.02, .08, -.2, .12, .06], kf: [.68, .1, .24], kk: [.3, 1, .4], sf: [-.3, .1, -.3], sk: [0, -.2, 1] }]]),
+  // parade du pied : grand ecart au ras du sol, buste droit
+  jambe: clip([
+    [0, { p: [0, .72, 0], l: [0, .2], ka: [.2, -.12, .1, .1, -.08, .18], sa: [-.2, -.12, .1, -.1, -.08, .18], kf: [.3, .09, .05], sf: [-.28, .09, .05] }],
+    [.35, { p: [-.12, .5, 0], l: [-.12, .1], hd: [.1, .25], ka: [.25, -.04, .05, .2, -.02, .12], sa: [-.24, .02, .05, -.18, .08, .14], kf: [.72, .1, .16], kk: [.3, 1, .4], sf: [-.34, .1, -.08], sk: [-.2, -.2, 1] }],
+    [.75, { p: [-.12, .5, 0], l: [-.1, .14], hd: [.1, .25], ka: [.25, -.06, .06, .2, -.04, .13], sa: [-.24, 0, .06, -.18, .06, .15], kf: [.7, .1, .16], kk: [.3, 1, .4], sf: [-.34, .1, -.08], sk: [-.2, -.2, 1] }],
+    [1, { p: [0, .72, 0], l: [0, .2], ka: [.2, -.12, .1, .1, -.08, .18], sa: [-.2, -.12, .1, -.1, -.08, .18], kf: [.34, .09, .08], sf: [-.28, .09, .02] }]]),
+  // couche sur le cote, ballon serre contre le ventre, genoux ramenes
+  b_ballon: clip([[0, { p: [0, .95, 0], l: [0, .5], hd: [0, .35], kf: [.08, .44, .3], kk: [0, 0, 1], sf: [-.08, .34, .2], sk: [0, 0, 1] }], [.5, { p: [0, .95, 0], l: [0, .62], hd: [.1, .1], kf: [.08, .5, .34], kk: [0, 0, 1], sf: [-.08, .3, .14], sk: [0, 0, 1] }], [1, { p: [0, .95, 0], l: [0, .5], hd: [0, .35], kf: [.08, .44, .3], kk: [0, 0, 1], sf: [-.08, .34, .2], sk: [0, 0, 1] }]]),
+  // ballon ramasse au sol, un genou plie
+  ramasse: clip([[0, { p: [0, .56, 0], l: [0, .85], hd: [0, .2], kf: [.14, .09, .26], sf: [-.14, .12, -.3], sk: [-.2, -.4, 1] }], [.4, { p: [0, .58, 0], l: [0, .7], hd: [0, .1], kf: [.14, .09, .24], sf: [-.14, .11, -.26], sk: [-.2, -.3, 1] }], [1, { p: [0, .9, 0], l: [0, .12], hd: [0, 0], kf: [.12, .09, .05], sf: [-.12, .09, 0] }]]),
   // tacle glisse
   tacle: clip([
     [0, { p: [0, .6, 0], l: [-.15, -.3], s: .2, kf: [.1, .2, .5], sf: [-.16, .12, -.1], ka: [.2, .02, -.06, .16, .08, .08], sa: [-.18, -.14, -.12, -.08, -.2, -.1] }],
@@ -214,7 +224,7 @@ function ik(h, k, f, fx, fy, fz, bx, by, bz) {
 }
 // contacts pied-ballon : debut, fin, pied (1 = cote de sortie), decalage du pied (cote, devant, haut)
 const TOUCH = { passement: [[.74, .95, -1, -.1, -.1, -.02]], croqueta: [[.06, .34, -1, -.12, 0, -.02], [.5, .74, 1, .12, 0, -.02]], elastico: [[.1, .46, -1, .1, -.04, -.02], [.5, .8, -1, -.12, -.02, -.02]], crochet: [[.26, .58, -1, -.06, .12, -.02]], rateau: [[.1, .56, 1, 0, -.04, .1]], roulette: [[.08, .34, 1, 0, -.02, .1], [.5, .8, -1, 0, .02, .1]], corps: [[.62, .9, 1, -.1, -.06, -.02]], feinte: [[.68, .92, 1, -.1, -.06, -.02]], pont: [[.18, .42, 1, 0, -.12, -.02]], sombrero: [[.1, .32, 1, 0, -.05, .06], [.36, .56, 1, 0, 0, -.1]], arc: [[.04, .3, 1, 0, -.08, 0], [.2, .5, -1, 0, .1, 0], [.42, .72, 1, 0, -.06, -.06]] };
-const LAY = { dos: [1.5, 1], cuisse: [1.45, 1], ventre: [-1.5, 1], cote: [1.5, 0] };
+const LAY = { dos: [1.5, 1], cuisse: [1.45, 1], ventre: [-1.5, 1], cote: [1.5, 0], ballon: [1.5, 0] };
 const bump = (u, c, r) => { const q = 1 - Math.abs(u - c) / r; return q > 0 ? smooth(q) : 0; };
 export function pose(p, dt, ball, cheer) {
   const c = p.c, sh = Math.sin(p.h), ch = Math.cos(p.h), sp = hyp(c.vx, c.vz), loc = (x, z) => [(x - c.x) * ch - (z - c.z) * sh, (x - c.x) * sh + (z - c.z) * ch]; let dx = 0, dz = 1; if (sp > .05) { dx = (c.vx * ch - c.vz * sh) / sp; dz = (c.vx * sh + c.vz * ch) / sp; }
@@ -249,6 +259,7 @@ export function pose(p, dt, ball, cheer) {
     if (ball) for (const [u0, u1, f, dx2, dz2, dy2] of C) { const q = bump(v, (u0 + u1) / 2, (u1 - u0) / 2 + .07) * w; if (q <= 0) continue; const F = f * d > 0 ? 21 : 27, [lx, lz] = loc(ball.x, ball.z); P[F] = lerp(P[F], clamp(lx + dx2 * d, -.75, .75), q); P[F + 1] = lerp(P[F + 1], Math.max(.09, ball.y + dy2), q); P[F + 2] = lerp(P[F + 2], clamp(lz + dz2, -.65, .8), q); }
   }
   if (p.wall) { play(K.joie, 0, 0); const j = p.duck ? 1 : 0; P[6] = j ? .5 : .02; P[1] -= j * .1; if (j) P[4] = p.duck * .9; for (const A of [9, 15]) { const s = A === 9 ? 1 : -1; P[A] = s * (j ? .12 : .05); P[A + 1] = j ? .14 : -.23; P[A + 2] = j ? .2 : .1; P[A + 3] = -s * (j ? .16 : .15); P[A + 4] = j ? .14 : -.13; P[A + 5] = j ? .04 : .12; } }
+  if (p.ram > 0) play(K.ramasse, 1 - p.ram / .55, clamp(p.ram * 8, 0, 1));
   if (p.hold > 0) for (const A of [9, 15]) { const s = A === 9 ? 1 : -1; P[A] = s * .07; P[A + 1] = -.22; P[A + 2] = .13; P[A + 3] = -s * .16; P[A + 4] = .04; P[A + 5] = .17; }
   // --- celebrations, gardien vexe ---
   if (cheer && !p.dive && !(p.slide > 0)) { const k = p.cel; if (p.kn > 0) play(K.genoux, time * .8 % 1, 1); else if (k === 'avion' && sp > 1.5) { P[5] += Math.sin(time * 2.6) * .4; for (const A of [9, 15]) { const s = A === 9 ? 1 : -1; P[A] = s * .262; P[A + 1] = .03; P[A + 2] = 0; P[A + 3] = s * .24; P[A + 4] = .04; P[A + 5] = 0; } } else if ((k === 'danse' || k === 'robot') && sp < 1.5) play(K[k], time * (k === 'robot' ? .7 : 1.15) % 1, 1); else play(K.joie, time * 1.6 % 1, 1); }
@@ -269,8 +280,9 @@ export function pose(p, dt, ball, cheer) {
   const th = p.thr; if (th) { if (th.t < 0) play(K.attente, time * .5 % 1, 1); else play(K.touche, th.t < .4 ? th.t / .4 * .52 : .52 + (th.t - .4) / .4 * .48, clamp((.8 - th.t) / .12, 0, 1)); }
   if (p.leap > 0 && !p.dive) { if (p.bike) { const v = p.bike.t, on = clamp((v - .1) / .14, 0, 1); for (const i of [0, 1]) { const s = i ? -1 : 1, q = s < 0 ? on : 1 - on, A = 9 + i * 6, F = 21 + i * 6; P[F] = s * .1; P[F + 1] = lerp(.46, .1, q); P[F + 2] = lerp(.42, .08, q); P[A] = s * .22; P[A + 1] = .02; P[A + 2] = -.14; P[A + 3] = s * .16; P[A + 4] = -.06; P[A + 5] = -.16; } P[5] = 0; P[6] = -.1; } else { const v = clamp((p.leapT || 0) / .5, 0, 1); P[6] = lerp(.2, -.08, v); for (const i of [0, 1]) { const s = i ? -1 : 1, A = 9 + i * 6, F = 21 + i * 6; P[F] = s * .12; P[F + 1] = lerp(.12, s > 0 ? .42 : .22, v); P[F + 2] = lerp(0, s > 0 ? .14 : -.34, v); P[A] = s * .19; P[A + 1] = lerp(-.1, .12, v); P[A + 2] = .08; P[A + 3] = s * .13; P[A + 4] = lerp(.05, .18, v); P[A + 5] = .1; } } }
   if (p.jump > 0 && !p.kick) { for (const i of [0, 1]) { const s = i ? -1 : 1, A = 9 + i * 6, F = 21 + i * 6; P[F + 1] = .2 + (s > 0 ? .16 : 0); P[F + 2] = -.12 - .12 * s; if (p.keeper) { P[A] = s * .04; P[A + 1] = .26; P[A + 2] = .04; P[A + 3] = -s * .08; P[A + 4] = .23; P[A + 5] = .05; } } if (p.keeper) { P[6] = -.05; P[8] = -.35; } }
+  if (p.poing > 0) { const q = Math.sin(Math.PI * clamp(p.poing / .35, 0, 1)); for (const A of [9, 15]) { const s = A === 9 ? 1 : -1; P[A] = s * .06; P[A + 1] = .22; P[A + 2] = .1 + .08 * q; P[A + 3] = -s * .05; P[A + 4] = .16; P[A + 5] = .05 + .2 * q; } P[6] += .25 * q; }
   const dv = p.dive; if (dv) play(K[dv.k || 'envol'], clamp(dv.t / (dv.dur || .7), 0, 1), 1, dv.s);
-  const hu = p.hu; if (hu) play(K['b_' + hu.k], hu.t * hu.f % 1, 1, hu.s);
+  const hu = p.hu; if (hu) { play(K['b_' + hu.k], hu.t * hu.f % 1, 1, hu.s); if (hu.k === 'ballon') for (const A of [9, 15]) { const s = A === 9 ? 1 : -1; P[A] = s * .08; P[A + 1] = -.2; P[A + 2] = .15; P[A + 3] = -s * .16; P[A + 4] = .02; P[A + 5] = .18; } }
   if (p.flip > 0) { P[1] = .95; for (const i of [0, 1]) { const s = i ? -1 : 1, A = 9 + i * 6, F = 21 + i * 6; P[F] = s * .1; P[F + 1] = .46; P[F + 2] = .3; P[A] = s * .1; P[A + 1] = -.2; P[A + 2] = .16; P[A + 3] = -s * .04; P[A + 4] = -.14; P[A + 5] = .2; } }
   // --- squelette ---
   const lx = P[5], lz = P[6], ln = hyp(lx, 1, lz), ux = lx / ln, uy = 1 / ln, uz = lz / ln, py = P[1]; set(PEL, P[0], py + .025, P[2]); const cH = Math.cos(P[3]), sH = Math.sin(P[3]), cS = Math.cos(P[4]), sS = Math.sin(P[4]); set(HIL, P[0] + .1 * cH, py - .005, P[2] + .1 * sH); set(HIL + 1, P[0] - .1 * cH, py - .005, P[2] - .1 * sH);
@@ -280,8 +292,8 @@ export function pose(p, dt, ball, cheer) {
     ik(HIL + i, KNL + i, FTL + i, P[F], P[F + 1], P[F + 2], P[F + 3], P[F + 4], P[F + 5]);
   }
   const spin = (a, ax) => { const q = Math.cos(a), w = Math.sin(a); for (let i = 0; i < N; i++) { const X = T[i * 3], Y = T[i * 3 + 1] - .95, Z = T[i * 3 + 2]; if (ax) { T[i * 3 + 1] = Y * q + Z * w + .95; T[i * 3 + 2] = Z * q - Y * w; } else { T[i * 3] = X * q - Y * w; T[i * 3 + 1] = X * w + Y * q + .95; } } };
-  if (p.bike) spin(2.05 * smooth(clamp(p.bike.t / .26, 0, 1)), 1); if (p.flip > 0) spin(2 * Math.PI * smooth(1 - clamp(p.flip / .85, 0, 1)), 1); if (dv && dv.k !== 'croix') spin(-dv.s * dv.ang * smooth(clamp(dv.t / .24, 0, 1)), 0);
-  if (hu && LAY[hu.k]) { const [ang, ax] = LAY[hu.k], rk = hu.k === 'cote' ? .12 * Math.sin(time * 3.4) : .07 * Math.sin(time * 4); spin(ang * (ax ? 1 : hu.s) + rk, ax); for (let i = 0; i < N; i++) T[i * 3 + 1] = Math.max(.07, T[i * 3 + 1] - (hu.k === 'cote' ? .74 : .81)); }
+  if (p.bike) spin(2.05 * smooth(clamp(p.bike.t / .26, 0, 1)), 1); if (p.flip > 0) spin(2 * Math.PI * smooth(1 - clamp(p.flip / .85, 0, 1)), 1); if (dv && dv.k !== 'croix' && dv.k !== 'jambe') spin(-dv.s * dv.ang * smooth(clamp(dv.t / .24, 0, 1)), 0);
+  if (hu && LAY[hu.k]) { const [ang, ax] = LAY[hu.k], rk = hu.k === 'ballon' ? .05 * Math.sin(time * 2.2) : hu.k === 'cote' ? .12 * Math.sin(time * 3.4) : .07 * Math.sin(time * 4); spin(ang * (ax ? 1 : hu.s) + rk, ax); for (let i = 0; i < N; i++) T[i * 3 + 1] = Math.max(.07, T[i * 3 + 1] - (ax ? .81 : .74)); }
   // --- vers le monde ---
   const t = p.t, tv = p.tv, k = 1 / dt; let mx = 0, my = 0, mz = 0, ax = 0, ay = 0, az = 0;
   for (let i = 0; i < N; i++) { const X = T[i * 3] * ch + T[i * 3 + 2] * sh, Y = T[i * 3 + 1], Z = -T[i * 3] * sh + T[i * 3 + 2] * ch, j = i * 3, m = MASS[i] / MT; tv[j] = (X - t[j]) * k; tv[j + 1] = (Y - t[j + 1]) * k; tv[j + 2] = (Z - t[j + 2]) * k; t[j] = X; t[j + 1] = Y; t[j + 2] = Z; mx += X * m; my += Y * m; mz += Z * m; }
